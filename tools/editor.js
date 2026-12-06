@@ -7,13 +7,14 @@ const picker = document.querySelector("#image-picker");
 const savedLink = document.querySelector("#open-article");
 const saveButton = document.querySelector("#save");
 const refreshButton = document.querySelector("#refresh-index");
+const wordPicker = document.querySelector("#word-picker");
+const importButton = document.querySelector("#import-word");
 const collections = ["analysis", "portfolio"];
-const blockNames = { text: "文字", image: "图片", link: "链接" };
-const imageTypes = new Map([
-  ["image/png", "png"], ["image/jpeg", "jpg"], ["image/webp", "webp"],
-  ["image/gif", "gif"], ["image/avif", "avif"],
-]);
+const blockNames = { text: "文字", image: "图片", link: "链接", word: "Word 内容" };
+const { fromDocx, parseBrowserHtml, renderWord, imageTypes } = window.ArticleWord;
+const { renderCard, packageArticle } = window.ArticleRenderer;
 const imageBlocks = new WeakMap();
+const wordBlocks = new WeakMap();
 let repository;
 
 function addBlock(type, picture, after = null) {
@@ -55,6 +56,8 @@ function readArticle() {
     } else if (type === "image") {
       const caption = block.querySelector("input").value.trim();
       content.push({ type, ...imageBlocks.get(block), caption });
+    } else if (type === "word") {
+      content.push(wordBlocks.get(block));
     } else if (type === "link") {
       const [label, address] = Array.from(block.querySelectorAll("input"), input => input.value.trim());
       if (!label && !address) continue;
@@ -66,47 +69,6 @@ function readArticle() {
   }
   if (!content.length) throw new Error("请添加文字、图片或链接。");
   return { title, collection, content };
-}
-
-function escapeHtml(value) {
-  return value.replace(/[&<>"]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[character]);
-}
-
-function renderCard(article, imageSource) {
-  const body = article.content.map(block => {
-    if (block.type === "text") {
-      return block.value.split(/\n\s*\n/).map(paragraph => `<p>${escapeHtml(paragraph.trim())}</p>`).join("\n");
-    }
-    if (block.type === "link") {
-      return `<p><a href="${escapeHtml(block.address)}" target="_blank" rel="noopener noreferrer">${escapeHtml(block.label)}</a></p>`;
-    }
-    const caption = escapeHtml(block.caption);
-    const captionMarkup = caption ? `<figcaption>${caption}</figcaption>` : "";
-    return `<figure><img src="${escapeHtml(imageSource(block))}" alt="" loading="lazy" decoding="async">${captionMarkup}</figure>`;
-  }).join("\n");
-  return `<article class="reading-card" aria-labelledby="article-title">
-  <h1 id="article-title">${escapeHtml(article.title)}</h1>
-  <div class="article-body">${body}</div>
-</article>`;
-}
-
-function renderPage(article) {
-  return `<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${escapeHtml(article.title)}</title>
-  <link rel="stylesheet" href="../../../style.css?v=20261206-articles">
-</head>
-<body>
-  <main class="site-width reader-shell">
-    <a class="reader-back" href="../../../index.html#${article.collection}"><span aria-hidden="true">←</span> 返回首页</a>
-    ${renderCard(article, block => block.path)}
-  </main>
-</body>
-</html>
-`;
 }
 
 async function getRepository() {
@@ -170,19 +132,14 @@ async function saveArticle(root, article) {
   const timestamp = Date.now();
   const folderName = `${timestamp}-${slug || "article"}-${crypto.randomUUID().slice(0, 8)}`;
   const folder = await collection.getDirectoryHandle(folderName, { create: true });
-  const images = article.content.filter(block => block.type === "image");
+  const { html, images, metadata } = packageArticle(article);
 
   if (images.length) {
     const directory = await folder.getDirectoryHandle("images", { create: true });
-    for (const [index, block] of images.entries()) {
-      const name = `image-${index + 1}.${imageTypes.get(block.picture.type)}`;
-      await writeFile(directory, name, block.picture);
-      block.path = `images/${name}`;
-    }
+    for (const image of images) await writeFile(directory, image.path.slice("images/".length), image.picture);
   }
 
-  await writeFile(folder, "index.html", renderPage(article));
-  const metadata = `---\nlayout: null\ntitle: ${JSON.stringify(article.title)}\n---\n{{ page.title | jsonify }}\n`;
+  await writeFile(folder, "index.html", html);
   await writeFile(folder, "article.json", metadata);
   return `../documents/${article.collection}/${encodeURIComponent(folderName)}/index.html`;
 }
@@ -203,6 +160,37 @@ async function withRepository(action) {
 document.querySelector("#add-text").addEventListener("click", () => addBlock("text").querySelector("textarea").focus());
 document.querySelector("#add-link").addEventListener("click", () => addBlock("link").querySelector("input").focus());
 document.querySelector("#add-image").addEventListener("click", () => picker.click());
+importButton.addEventListener("click", () => wordPicker.click());
+wordPicker.addEventListener("change", async () => {
+  const file = wordPicker.files[0];
+  wordPicker.value = "";
+  if (!file) return;
+  if (!/\.docx$/i.test(file.name)) {
+    status.textContent = "请选择 .docx 文件。";
+    return;
+  }
+  importButton.disabled = true;
+  try {
+    const name = file.name.replace(/\.docx$/i, "");
+    const word = await fromDocx(window.mammoth, await file.arrayBuffer(), parseBrowserHtml, name);
+    if (!word.nodes.length) throw new Error("文档里没有可导入的正文。");
+    const html = renderWord(word.nodes, word.images, image => {
+      image.url ??= URL.createObjectURL(image.picture);
+      return image.url;
+    });
+    const blankBlock = blocks.children.length === 1 && blocks.firstElementChild.querySelector("textarea");
+    if (blankBlock && !blankBlock.value.trim()) blocks.firstElementChild.remove();
+    const block = addBlock("word");
+    block.querySelector(".article-word").innerHTML = html;
+    wordBlocks.set(block, word);
+    if (!form.elements.title.value.trim()) form.elements.title.value = name.slice(0, 120);
+    status.textContent = word.warnings ? "Word 已导入。部分元素无法按原格式转换，请先预览。" : "Word 已导入，可以预览并保存。";
+  } catch (error) {
+    status.textContent = `无法导入 Word：${error.message}`;
+  } finally {
+    importButton.disabled = false;
+  }
+});
 picker.addEventListener("change", () => {
   addImages(picker.files);
   picker.value = "";
@@ -215,6 +203,8 @@ blocks.addEventListener("click", event => {
   if (button.hasAttribute("data-remove")) {
     const image = imageBlocks.get(block);
     if (image) URL.revokeObjectURL(image.url);
+    const word = wordBlocks.get(block);
+    if (word) for (const importedImage of word.images.values()) if (importedImage.url) URL.revokeObjectURL(importedImage.url);
     block.remove();
   } else if (button.dataset.move === "up" && block.previousElementSibling) {
     block.previousElementSibling.before(block);

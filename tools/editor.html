@@ -4,15 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>添加文章</title>
-  <link rel="stylesheet" href="../style.css?v=20261206-articles">
+  <link rel="stylesheet" href="../style.css?v=20261206-word">
   <link rel="stylesheet" href="./editor.css">
+  <script src="./vendor/mammoth.browser.min.js" defer></script>
+  <script src="./word-import.js" defer></script>
+  <script src="./article-renderer.js" defer></script>
   <script src="./editor.js" defer></script>
 </head>
 <body>
   <main class="site-width editor">
     <a class="reader-back" href="../index.html">← 返回首页</a>
     <h1>添加文章</h1>
-    <p>可以粘贴截图或拖入图片。首次保存时选择网站项目的根文件夹。</p>
+    <p>可以导入 Word，也可以直接写文章、粘贴截图。首次保存时选择网站项目的根文件夹。</p>
 
     <form id="article-form">
       <div class="editor-card editor-fields">
@@ -26,10 +29,12 @@
       </div>
 
       <div class="editor-toolbar" aria-label="添加内容">
+        <button type="button" class="editor-secondary" id="import-word">导入 Word</button>
         <button type="button" class="editor-secondary" id="add-text">添加文字</button>
         <button type="button" class="editor-secondary" id="add-image">添加图片</button>
         <button type="button" class="editor-secondary" id="add-link">添加链接</button>
         <input id="image-picker" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" multiple hidden>
+        <input id="word-picker" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
       </div>
 
       <div class="editor-items" id="editor-blocks"></div>
@@ -60,6 +65,7 @@
     <img class="editor-thumbnail" alt="已选图片">
     <label>图片说明（选填） <input type="text"></label>
   </template>
+  <template id="word-template"><div class="article-body editor-word"><div class="article-word"></div></div></template>
   <template id="link-template">
     <div class="editor-fields">
       <label>链接文字 <input type="text"></label>

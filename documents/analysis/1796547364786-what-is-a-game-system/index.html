@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>什么是游戏系统？</title>
+  <link rel="stylesheet" href="../../../style.css?v=20261206-word">
+</head>
+<body>
+  <main class="site-width reader-shell">
+    <a class="reader-back" href="../../../index.html#analysis"><span aria-hidden="true">←</span> 返回首页</a>
+    <article class="reading-card" aria-labelledby="article-title">
+  <h1 id="article-title">什么是游戏系统？</h1>
+  <div class="article-body"><div class="article-word"><h2>引言</h2>
+<p>游戏开发过程中，最容易犯的一个错，就是把&quot;做功能&quot;当成&quot;做游戏&quot;。</p>
+<p>拿到需求，第一反应是列清单：要有升级、要有装备、要有公会、要有排行榜……然后一个个做出来，却发现玩家玩两天就流失了。</p>
+<p>功能是散点，系统是网络。单点功能做得再多，如果彼此不连接、不形成循环，玩家就找不到持续玩下去的理由。建立&quot;系统&quot;的思维方式就是必须的。</p>
+<h2>一、系统与功能</h2>
+<p><strong>功能（Feature）</strong>：玩家能做的一个具体动作。比如&quot;跳跃&quot;&quot;开宝箱&quot;&quot;存档&quot;&quot;聊天&quot;。</p>
+<p><strong>系统（System）</strong>：一组互相作用的规则，它们组合在一起形成循环。比如&quot;战斗系统&quot;&quot;经济系统&quot;&quot;成长系统&quot;。</p>
+<p>功能回答&quot;玩家能做什么&quot;，系统回答&quot;这些事如何相互作用、形成循环&quot;。</p>
+<div class="article-table"><table><thead><tr><th scope="col"><p><strong>维度</strong></p></th><th scope="col"><p><strong>功能（Feature）</strong></p></th><th scope="col"><p><strong>系统（System）</strong></p></th></tr></thead><tbody><tr><th scope="row"><p>本质</p></th><td><p>一个具体动作/能力</p></td><td><p>一组互相作用的规则</p></td></tr><tr><th scope="row"><p>粒度</p></th><td><p>单个操作</p></td><td><p>多个机制耦合</p></td></tr><tr><th scope="row"><p>是否孤立</p></th><td><p>可以独立存在</p></td><td><p>必然与其他系统交互</p></td></tr><tr><th scope="row"><p>产出</p></th><td><p>一个&quot;动词&quot;</p></td><td><p>一组&quot;循环&quot;</p></td></tr><tr><th scope="row"><p>举例</p></th><td><p>跳跃、开宝箱、存档</p></td><td><p>战斗系统、经济系统、成长系统</p></td></tr></tbody></table></div>
+<p>&quot;升级&quot;是一个功能。但&quot;成长系统&quot;包含了升级、经验获取、属性加点、装备、天赋等多个功能，以及它们之间的数值关系——这才是系统。</p>
+<ul><li><strong>功能层</strong>：升级、加点、装备、天赋，各自独立，玩家各做各的。</li><li><strong>规则层</strong>：经验曲线、属性数值、装备掉落率，把它们粘合起来。</li><li><strong>结果</strong>：这些功能通过规则产生&quot;循环&quot;——打怪、得经验、升级变强、打得动更难的怪、掉更好的装备。</li></ul>
+<p><strong>没有规则粘合，功能就是一盘散沙；有了规则，功能才成为系统。</strong></p>
+<h2>二、系统的本质：循环</h2>
+<p><strong>好的系统必然形成一个循环（loop），而循环必须有出口和入口，才能让玩家有持续追求的目标。</strong></p>
+<h3>循环的三个要素</h3>
+<p>任何一个健康的系统循环，都包含：</p>
+<ul><li><strong>输入（Source）</strong>：玩家投入什么——时间、操作、货币、体力。</li><li><strong>转化（Transform）</strong>：系统如何处理这些投入——战斗、合成、培养、建造。</li><li><strong>输出（Sink）</strong>：系统消耗什么——金币、装备、材料、精力。</li></ul>
+<p>经济系统最容易崩溃的地方，就是产出太多、消耗太少，导致通货膨胀，玩家失去追求。一个健康的系统要&quot;进得去、出得来&quot;。</p>
+<p>以最经典的 RPG 成长循环为例：</p>
+<blockquote><p>打怪 → 获得经验与掉落 → 升级与换装 → 战力提升 → 挑战更强的怪</p></blockquote>
+<p>这个循环里，玩家始终有&quot;下一个目标&quot;，于是愿意一直玩下去。一旦循环断掉——比如满级后没有新内容——玩家就会流失。</p>
+<h2>三、设计好一个系统的五个关键问题</h2>
+<h3>1、目标是什么？</h3>
+<p>系统要解决玩家的什么需求？</p>
+<p>例如：</p>
+<ul><li>让战斗更有策略 → 战斗系统</li><li>让资源产生稀缺感 → 经济系统</li><li>让玩家有长期成长目标 → 成长系统</li></ul>
+<p>先有目标，再谈机制。目标不清晰，系统会越做越臃肿，最后变成一堆没人用的功能。</p>
+<h3>2、输入与输出是什么？</h3>
+<p>玩家投入什么？（时间、操作、货币、体力）系统消耗什么？（金币、装备、材料）这两个问题答不上来，说明系统的循环还没闭环。</p>
+<h3>3、与其他系统的耦合关系？</h3>
+<p>对于程序设计可能耦合性最低越好，在系统设计层面一定的耦合关系会让系统有深度</p>
+<p>例如：</p>
+<ul><li>战斗系统产出装备 → 装备进入成长系统</li><li>成长系统变强 → 反哺战斗系统</li></ul>
+<p>孤立的系统就是死系统。但也要警惕耦合过深，要捋清楚依赖关系，控制复杂度。</p>
+<h3>4、如何平衡与把握节奏？</h3>
+<ul><li><strong>难度曲线</strong>：前期爽、中期挑战、后期精通。</li><li><strong>节奏</strong>：什么时候给正反馈，什么时候给目标感。</li><li><strong>防崩溃</strong>：找出&quot;最优解&quot;，这是设计的漏洞。</li></ul>
+<h3>5、如何保证可扩展、可维护？</h3>
+<p>从工程视角看，好系统要满足：</p>
+<ul><li>能加新内容而不重做（数据驱动，而非硬编码）</li><li>规则集中管理，改动一处不牵动全局</li><li>预留后期运营、活动、付费、版本更新的接口</li></ul>
+<h2>四、数据结构设计：系统的骨架</h2>
+<p>策划负责的是游戏逻辑层面的数据定义，程序负责代码层面的实现。</p>
+<ul><li>玩法数据定义：系统有哪些实体、各有哪些属性、关系如何（策划必须做）</li><li>数值与配置表结构：表头字段、取值范围、关联关系（策划必须做）</li><li>规则逻辑：数据怎么算、怎么变（策划必须做）</li><li>代码数据结构：用什么容器、字段类型、内存布局（程序负责）</li></ul>
+<h3>为什么策划必须设计数据？</h3>
+<ul><li><strong>数据是规则的载体。你设计的循环（打怪、得经验、升级、变强），每个节点都需要数据支撑，没有数据定义，循环就是空话。</strong></li><li><strong>避免策划和程序各说各话。策划想清楚&quot;装备有 5 个属性、其中 2 个影响攻击、3 个影响防御&quot;，程序才能照着建表。</strong></li><li><strong>配置化是扩展的基础。&quot;数据驱动、而非硬编码&quot;的前提，就是策划先把数据结构定义清楚，数值才能放进配置表供策划自己调。</strong></li></ul>
+<h2>附：一个可落地的设计框架</h2>
+<ol><li><strong>定义核心循环（一句话：玩家 A → B → C → A）</strong></li><li><strong>拆解功能清单（每个循环节点需要哪些功能）</strong></li><li><strong>明确资源流（什么产出、什么消耗、库存上限）</strong></li><li><strong>找平衡点（数值表、节奏图、极端值测试）</strong></li><li><strong>找耦合点（与哪几个系统交互，画依赖图）</strong></li><li><strong>预留扩展（数据驱动、配置化）</strong></li></ol></div></div>
+</article>
+  </main>
+</body>
+</html>
