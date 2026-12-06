@@ -13,4 +13,6 @@ Word 导入支持常见标题、加粗和斜体、列表、表格、图片及网
 
 ## 发布
 
-把文章文件夹与更新后的 `article-index.local.js` 提交并推送到 `main`。GitHub Pages 下次构建时会自动生成公开目录。访客点击标题即可阅读文章，并通过页面左上角的链接返回原栏目。
+保存文章后，双击 `tools/publish-articles.bat`。批处理会提交 `documents/analysis/`、`documents/portfolio/` 和 `article-index.local.js` 的改动，并推送到 `origin/main`。GitHub Pages 构建完成后，访客就能看到更新。
+
+如果推送失败，处理窗口里的 Git 提示后再次运行即可。若仓库中已有尚未推送的非文章提交，批处理会暂停发布，避免把它们一起传上去。
