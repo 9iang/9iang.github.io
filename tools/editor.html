@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>添加文章</title>
+  <link rel="stylesheet" href="../style.css?v=20261206-articles">
+  <link rel="stylesheet" href="./editor.css">
+  <script src="./editor.js" defer></script>
+</head>
+<body>
+  <main class="site-width editor">
+    <a class="reader-back" href="../index.html">← 返回首页</a>
+    <h1>添加文章</h1>
+    <p>可以粘贴截图或拖入图片。首次保存时选择网站项目的根文件夹。</p>
+
+    <form id="article-form">
+      <div class="editor-card editor-fields">
+        <label>文章标题 <input name="title" type="text" maxlength="120" required></label>
+        <label>栏目
+          <select name="collection">
+            <option value="analysis">若有所思</option>
+            <option value="portfolio">个人作品</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="editor-toolbar" aria-label="添加内容">
+        <button type="button" class="editor-secondary" id="add-text">添加文字</button>
+        <button type="button" class="editor-secondary" id="add-image">添加图片</button>
+        <button type="button" class="editor-secondary" id="add-link">添加链接</button>
+        <input id="image-picker" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" multiple hidden>
+      </div>
+
+      <div class="editor-items" id="editor-blocks"></div>
+
+      <div class="editor-actions">
+        <button type="submit" class="editor-primary" id="save">保存文章</button>
+        <button type="button" class="editor-secondary" id="preview">预览</button>
+        <button type="button" class="editor-secondary" id="refresh-index">更新本地目录</button>
+      </div>
+      <p id="editor-status" class="editor-status" role="status"></p>
+      <a id="open-article" class="editor-link" target="_blank" rel="noopener" hidden>打开已保存的文章</a>
+    </form>
+  </main>
+
+  <template id="block-template">
+    <fieldset class="editor-card editor-block">
+      <legend></legend>
+      <div class="block-content"></div>
+      <div class="block-actions">
+        <button class="editor-secondary" type="button" data-move="up">上移</button>
+        <button class="editor-secondary" type="button" data-move="down">下移</button>
+        <button class="editor-secondary" type="button" data-remove>移除</button>
+      </div>
+    </fieldset>
+  </template>
+  <template id="text-template"><label>正文 <textarea rows="5"></textarea></label></template>
+  <template id="image-template">
+    <img class="editor-thumbnail" alt="已选图片">
+    <label>图片说明（选填） <input type="text"></label>
+  </template>
+  <template id="link-template">
+    <div class="editor-fields">
+      <label>链接文字 <input type="text"></label>
+      <label>网址 <input type="url" inputmode="url" placeholder="https://"></label>
+    </div>
+  </template>
+
+  <dialog id="article-preview" class="editor-preview" aria-labelledby="preview-title">
+    <form method="dialog" class="preview-toolbar">
+      <h2 id="preview-title">文章预览</h2>
+      <button class="editor-secondary">关闭</button>
+    </form>
+    <div id="preview-content"></div>
+  </dialog>
+</body>
+</html>

@@ -1,16 +1,14 @@
 # 个人简历网站
 
-## 添加 PDF
+## 添加文章
 
-- 「若有所思」放在 `documents/analysis/`。
-- 「个人作品」放在 `documents/portfolio/`。
+1. 用电脑上的 Microsoft Edge 或 Chrome 打开 `tools/editor.html`。
+2. 选择栏目，填写标题与正文。使用「添加文字」「添加图片」「添加链接」排版，也可以直接粘贴截图。
+3. 点击「保存文章」，首次保存时选择本项目的根文件夹 `9iang.github.io`，并允许浏览器写入该目录。
+4. 从编辑器打开保存后的文章，或刷新 `index.html` 查看首页列表。
 
-列表用文件名去掉 `.pdf` 作为标题，按路径和文件名顺序排列。可以用 `01-`、`02-` 这样的前缀调整顺序。访客点击条目后直接打开 PDF，可以用浏览器的返回按钮回到首页。
+「若有所思」的文章保存在 `documents/analysis/`，「个人作品」保存在 `documents/portfolio/`。每篇文章有独立文件夹，包含阅读页、目录元数据和附图。移动或删除文章后，可以在编辑器里点「更新本地目录」。要修改已保存的文章，可编辑其文件夹内的 `index.html`；更改标题时同步修改 `article.json` 里的 `title`。
 
-## 本地预览
+## 发布
 
-增删或重命名 PDF 后，在项目目录执行 `node scripts/build-pdf-index.cjs`，再打开或刷新 `index.html`。该命令使用 Node.js 自带的模块。
-
-## GitHub Pages
-
-将 Pages 的发布来源设为 **Deploy from a branch**，选择 `main` 和 `/(root)`。GitHub Pages 的 Jekyll 构建会自动从两个目录生成 `pdf-index.json`。将 PDF 与代码提交并推送后，网站会在下一次构建时更新列表。
+把文章文件夹与更新后的 `article-index.local.js` 提交并推送到 `main`。GitHub Pages 下次构建时会自动生成公开目录。访客点击标题即可阅读文章，并通过页面左上角的链接返回原栏目。

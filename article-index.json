@@ -1,0 +1,16 @@
+---
+layout: null
+---
+{%- assign separator = '' -%}
+[
+{%- for article in site.pages -%}
+  {%- assign parts = article.path | split: '/' -%}
+  {%- if parts.size == 4 and parts[0] == 'documents' and parts[3] == 'article.json' and article.title -%}
+    {%- if parts[1] == 'analysis' or parts[1] == 'portfolio' -%}
+      {%- assign path = 'documents/' | append: parts[1] | append: '/' | append: parts[2] | append: '/index.html' -%}
+      {{- separator -}}{"title":{{ article.title | jsonify }},"path":{{ path | jsonify }}}
+      {%- assign separator = ',' -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+]

@@ -1,42 +1,42 @@
 const resume = window.RESUME;
 const documentCollections = ["analysis", "portfolio"];
-const fileOrder = new Intl.Collator("zh-CN", { numeric: true, sensitivity: "base" });
+const articleOrder = new Intl.Collator("zh-CN", { numeric: true });
 
 function setText(id, value) {
   const element = document.getElementById(id);
   if (element) element.textContent = value;
 }
 
-async function loadPdfIndex() {
-  if (location.protocol === "file:") return window.LOCAL_PDF_FILES;
+async function loadArticleIndex() {
+  if (location.protocol === "file:") return window.LOCAL_ARTICLES;
 
   try {
-    const response = await fetch("./pdf-index.json", { cache: "no-cache" });
+    const response = await fetch("./article-index.json", { cache: "no-cache" });
     if (!response.ok) return null;
-    const files = await response.json();
-    return Array.isArray(files) ? files : null;
+    const articles = await response.json();
+    return Array.isArray(articles) ? articles : null;
   } catch {
     return null;
   }
 }
 
-function renderCollection(key, files) {
+function renderCollection(key, articles) {
   const list = document.getElementById(`${key}-documents`);
   const folder = `documents/${key}/`;
-  const documents = files?.filter(file =>
-    typeof file === "string" && file.startsWith(folder) && /\.pdf$/i.test(file)
-  ).sort(fileOrder.compare) ?? [];
+  const documents = articles?.filter(article => {
+    if (typeof article?.title !== "string" || typeof article.path !== "string" || !article.path.startsWith(folder)) return false;
+    return /^[^./\\][^/\\]*\/index\.html$/.test(article.path.slice(folder.length));
+  }).sort((first, second) => articleOrder.compare(second.path, first.path)) ?? [];
 
   if (!documents.length) {
     const empty = document.createElement("li");
     empty.className = "empty-documents";
-    empty.textContent = files ? "暂无 PDF" : "暂时无法读取 PDF 列表";
+    empty.textContent = articles ? "暂无文章" : "暂时无法读取文章列表";
     list.append(empty);
   }
 
-  for (const file of documents) {
-    const segments = file.split("/");
-    const name = segments.at(-1).slice(0, -4);
+  for (const article of documents) {
+    const segments = article.path.split("/");
     const entry = document.createElement("li");
     const row = document.createElement("a");
     row.className = "document-row";
@@ -47,12 +47,13 @@ function renderCollection(key, files) {
     icon.setAttribute("aria-hidden", "true");
     const title = document.createElement("span");
     title.className = "document-title";
-    title.textContent = name;
-    title.title = name;
-    const format = document.createElement("span");
-    format.className = "document-format";
-    format.textContent = "PDF";
-    row.append(icon, title, format);
+    title.textContent = article.title;
+    title.title = article.title;
+    const arrow = document.createElement("span");
+    arrow.className = "document-arrow";
+    arrow.textContent = "›";
+    arrow.setAttribute("aria-hidden", "true");
+    row.append(icon, title, arrow);
     entry.append(row);
     list.append(entry);
   }
@@ -111,6 +112,6 @@ for (const [key, label] of [["wechat", "微信"], ["qq", "QQ"], ["email", "邮�
 }
 
 for (const key of documentCollections) setText(`${key}-title`, resume[key].title);
-loadPdfIndex().then(files => {
-  for (const key of documentCollections) renderCollection(key, files);
+loadArticleIndex().then(articles => {
+  for (const key of documentCollections) renderCollection(key, articles);
 });
