@@ -67,7 +67,6 @@ setText("profile-name", resume.name);
 setText("intro-name", resume.name);
 setText("profile-role", resume.role);
 setText("bio", resume.bio);
-document.getElementById("download").download = resume.downloadName || "个人简历.pdf";
 
 if (resume.photo) {
   const portrait = document.getElementById("portrait");

@@ -89,24 +89,6 @@ button { cursor: pointer; }
 .contacts dt { color: var(--ink); }
 .contacts dd { margin: 0; color: var(--muted); text-align: right; overflow-wrap: anywhere; }
 .contacts a:hover { color: var(--blue); text-decoration: underline; }
-.download {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: .55rem;
-  min-height: 46px;
-  padding: 8px;
-  color: white;
-  background: var(--blue);
-  border-radius: 9px;
-  font-size: .875rem;
-  font-weight: 700;
-}
-.download:hover { background: #1c37a1; }
-.file-type { border-radius: 3px; padding: .18rem .3rem; font: 700 .75rem/1 system-ui, sans-serif; color: #fff; background: #ffffff30; }
-.download-icon { position: relative; width: 14px; height: 12px; flex: 0 0 14px; border: 1.5px solid white; border-top: 0; border-radius: 2px; margin-top: 3px; }
-.download-icon::before { content: ""; position: absolute; height: 8px; width: 1.5px; left: 5px; top: -4px; background: white; }
-.download-icon::after { content: ""; position: absolute; width: 6px; height: 6px; top: 0; left: 3px; border: solid white; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
 
 .intro { grid-area: intro; position: relative; isolation: isolate; overflow: hidden; min-height: 324px; display: grid; align-items: center; border-radius: 18px; color: white; background: var(--navy); }
 .hero-art {
