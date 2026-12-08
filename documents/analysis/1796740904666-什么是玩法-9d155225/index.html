@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>什么是玩法</title>
+  <link rel="stylesheet" href="../../../style.css?v=20261208-tables">
+</head>
+<body>
+  <main class="site-width reader-shell">
+    <a class="reader-back" href="../../../index.html#analysis"><span aria-hidden="true">←</span> 返回首页</a>
+    <article class="reading-card" aria-labelledby="article-title">
+  <h1 id="article-title">什么是玩法</h1>
+  <div class="article-body"><div class="article-word"><h2>1、<strong>什么是玩法？</strong></h2>
+<p>一定规则下，通过操作和选择，推动游戏状态发生变化。这个过程就是玩法。</p>
+<p>现在设计一个简单的玩法“<strong>玩家争夺电池，把电池运回基地得分。”</strong></p>
+<div class="article-table"><table><thead><tr><th scope="col"><p><strong>问题</strong></p></th><th scope="col"><p><strong>电池争夺的例子</strong></p></th></tr></thead><tbody><tr><td><p>玩家想达成什么？</p></td><td><p>运回更多电池，赢得比赛</p></td></tr><tr><td><p>玩家能做什么？</p></td><td><p>移动、拾取、运输、抢夺</p></td></tr><tr><td><p>玩家受到什么限制？</p></td><td><p>一次只能搬一个，搬运时速度变慢</p></td></tr><tr><td><p>玩家要做什么选择？</p></td><td><p>自己搬、保护队友，还是拦截对手？</p></td></tr><tr><td><p>行动会产生什么结果？</p></td><td><p>得分、丢失电池、改变双方优势</p></td></tr></tbody></table></div>
+<p>判断自己是否说清楚了玩法，可以问<strong>听完描述的人，能不能在脑子里模拟出玩家的一段行为？</strong></p>
+<h2>2、<strong>怎么设计一个玩法</strong></h2>
+<p>“体验目标、核心行为、规则、循环、原型”五步去设计一个玩法</p>
+<p>先确定你希望玩家获得什么体验。例如，电池争夺希望玩家体验“带着资源逃回基地的紧张感，以及队友接应成功的满足感”。这个目标能帮助你决定哪些机制值得加入。</p>
+<p>然后确定核心行为。最初只需要让玩家能够寻找电池、搬走电池、阻止对手搬走电池。行为越明确，越容易做出来并验证。</p>
+<p>接着补齐规则：电池在哪里出现？怎样拾取？怎样抢夺？运到哪里得分？什么时候结束？平局怎么办？规则要能处理玩家实际遇到的情况。</p>
+<p>再检查这些行为能否形成循环：</p>
+<p>寻找电池，判断路线，运输或抢夺，获得结果，根据局势开始下一轮行动。</p>
+<p>循环中的结果应该影响下一次决策。例如，对手开始堵近路，玩家就需要选择绕路，或者请求队友掩护。</p>
+<p>最后做一个最小原型。用纸片、棋子，或者只有方块的程序，都可以先跑通。第一轮重点验证两个问题：<strong>玩家是否知道该做什么，以及做的过程中是否存在值得思考的选择。</strong></p>
+<h2>3、<strong>怎么设计一个好玩的玩法</strong></h2>
+<p>“好玩”与玩家偏好有关。设计时需要提出明确的体验假设，再通过试玩检查。</p>
+<p>几个常用的检查角度是：</p>
+<div class="article-table"><table><thead><tr><th scope="col"><p><strong>检查角度</strong></p></th><th scope="col"><p><strong>设计时要问什么？</strong></p></th><th scope="col"><p><strong>电池争夺的例子</strong></p></th></tr></thead><tbody><tr><td><p>有意义的选择</p></td><td><p>不同选择是否各有收益和代价？</p></td><td><p>近路容易被拦截，远路更安全但更慢</p></td></tr><tr><td><p>能够掌握</p></td><td><p>玩家能否通过练习改善结果？</p></td><td><p>观察敌人位置、选择出发时机</p></td></tr><tr><td><p>清晰的反馈</p></td><td><p>玩家是否知道发生了什么、为什么？</p></td><td><p>搬运减速有表现，得分有明确提示</p></td></tr><tr><td><p>紧张与缓冲</p></td><td><p>玩家何时紧张，何时观察和准备？</p></td><td><p>争夺时交战，返回途中判断下一轮路线</p></td></tr><tr><td><p>有效的应对</p></td><td><p>面对优势策略，其他玩家有没有办法处理？</p></td><td><p>对手堵路时，可以绕行或由队友牵制</p></td></tr></tbody></table></div>
+<p>其中，<strong>有意义的选择</strong>尤其值得新人理解。</p>
+<p>如果近路既更快又更安全，玩家很快就只会走近路。设计两条路线没有自动带来策略，路线之间的收益和风险才会产生选择。</p>
+<p>试玩时，也要把“好不好玩”问得更具体：</p>
+<p>“你刚才为什么走这里？”<br>“哪一次决定让你犹豫了？”<br>“你为什么觉得自己输了？”<br>“再玩一次，你准备改变什么？”</p>
+<p>这些回答能帮助你找到问题。玩家不知道去哪，可能需要改善信息提示；玩家知道该做什么却始终重复同一操作，可能需要调整选择结构。每次修改最好围绕一个主要问题，方便判断修改是否有效。</p>
+<h2>4、<strong>怎么将一个玩法扩展成一个完整的游戏？</strong></h2>
+<p>一个核心玩法提供了玩家反复参与的活动。完整游戏还需要组织这些活动，让玩家能够进入、理解、持续参与，并获得阶段性的结果。</p>
+<p>可以从三个时间尺度扩展：</p>
+<div class="article-table"><table><thead><tr><th scope="col"><p><strong>时间尺度</strong></p></th><th scope="col"><p><strong>需要解决的问题</strong></p></th><th scope="col"><p><strong>电池争夺的扩展</strong></p></th></tr></thead><tbody><tr><td><p>每次行动</p></td><td><p>这一刻有什么可操作、可判断的？</p></td><td><p>拾取、运输、拦截、掩护</p></td></tr><tr><td><p>每局游戏</p></td><td><p>一局如何开始、变化并结束？</p></td><td><p>开局争夺、刷新点变化、限时结算</p></td></tr><tr><td><p>多次游玩</p></td><td><p>再玩时有什么可学习、可探索的？</p></td><td><p>新地图、不同队伍配合、不同规则组合</p></td></tr></tbody></table></div>
+<p>在此基础上，再补齐完整的游玩流程：玩家如何开始游戏，如何学会规则，如何找到合适的挑战，如何获得胜负反馈，以及如何方便地再玩一次。</p>
+<p>扩展内容时，要说明它给核心玩法带来了什么：</p>
+<ul><li><strong>增加地图</strong>，可以改变路线、视野和争夺位置。</li><li><strong>增加角色能力</strong>，可以改变运输、保护与拦截的方式。</li><li><strong>增加模式</strong>，可以改变玩家争夺资源的目标和节奏。</li><li><strong>增加成长与解锁</strong>，可以提供后续目标，但需要检查它是否破坏原有对抗体验。</li></ul>
+<p>例如，加入一个“短时间保护搬运者”的能力，会影响队伍配合和拦截时机。加入它之后，就要继续检查持续时间、冷却、识别提示，以及对手如何应对。</p>
+<p>一个实用的扩展判断是：<strong>新增内容让玩家产生了什么新的行为或选择？它对整体体验有什么贡献？</strong></p></div></div>
+</article>
+  </main>
+</body>
+</html>
