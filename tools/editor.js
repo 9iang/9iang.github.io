@@ -10,8 +10,8 @@ const refreshButton = document.querySelector("#refresh-index");
 const wordPicker = document.querySelector("#word-picker");
 const importButton = document.querySelector("#import-word");
 const collections = ["analysis", "portfolio"];
-const blockNames = { text: "文字", image: "图片", link: "链接", word: "Word 内容" };
-const { fromDocx, parseBrowserHtml, renderWord, imageTypes } = window.ArticleWord;
+const blockNames = { text: "文字", image: "图片", link: "链接", word: "Word 内容", table: "表格" };
+const { fromDocx, parseBrowserHtml, extractTables, createTable, renderWord, imageTypes } = window.ArticleWord;
 const { renderCard, packageArticle } = window.ArticleRenderer;
 const imageBlocks = new WeakMap();
 const wordBlocks = new WeakMap();
@@ -41,6 +41,63 @@ function addImages(files, after = null) {
   status.textContent = unsupported ? "请选择 PNG、JPG、WebP、GIF 或 AVIF 图片。" : "";
 }
 
+function addWordBlock(word, after = null, label = blockNames.word) {
+  const html = renderWord(word.nodes, word.images, image => {
+    image.url ??= URL.createObjectURL(image.picture);
+    return image.url;
+  });
+  const initial = blocks.firstElementChild;
+  if (blocks.children.length === 1 && initial.dataset.type === "text" && !initial.querySelector("textarea").value.trim()) initial.remove();
+  const block = addBlock("word", null, after?.isConnected ? after : null);
+  block.querySelector("legend").textContent = label;
+  block.querySelector(".article-word").innerHTML = html;
+  wordBlocks.set(block, word);
+  return block;
+}
+
+function addTableCell(row) {
+  const field = document.createElement("textarea");
+  field.rows = 1;
+  row.insertCell().append(field);
+}
+
+function addTableRow(table, columns) {
+  const row = table.tBodies[0].insertRow();
+  for (let column = 0; column < columns; column += 1) addTableCell(row);
+}
+
+function updateTableControls(block) {
+  const table = block.querySelector("table");
+  for (const [rowIndex, row] of Array.from(table.rows).entries()) {
+    for (const [columnIndex, cell] of Array.from(row.cells).entries()) {
+      cell.firstElementChild.setAttribute("aria-label", `第 ${rowIndex + 1} 行第 ${columnIndex + 1} 列`);
+    }
+  }
+  block.querySelector('[data-table-action="remove-row"]').disabled = table.rows.length === 1;
+  block.querySelector('[data-table-action="remove-column"]').disabled = table.rows[0].cells.length === 1;
+}
+
+function resizeTable(block, action) {
+  const table = block.querySelector("table");
+  switch (action) {
+    case "add-row":
+      addTableRow(table, table.rows[0].cells.length);
+      break;
+    case "add-column":
+      for (const row of table.rows) addTableCell(row);
+      break;
+    case "remove-row":
+      if (table.rows.length > 1) table.deleteRow(-1);
+      break;
+    case "remove-column":
+      if (table.rows[0].cells.length > 1) {
+        for (const row of table.rows) row.deleteCell(-1);
+      }
+      break;
+  }
+  updateTableControls(block);
+}
+
 function readArticle() {
   const title = form.elements.title.value.trim();
   const collection = form.elements.collection.value;
@@ -58,6 +115,13 @@ function readArticle() {
       content.push({ type, ...imageBlocks.get(block), caption });
     } else if (type === "word") {
       content.push(wordBlocks.get(block));
+    } else if (type === "table") {
+      const table = block.querySelector("table");
+      const values = Array.from(table.rows, row => Array.from(row.cells, cell => cell.firstElementChild.value.trim()));
+      if (values.some(row => row.some(Boolean))) {
+        const hasHeader = block.querySelector("[data-table-header]").checked;
+        content.push({ type: "word", nodes: [createTable(values, hasHeader)], images: new Map() });
+      }
     } else if (type === "link") {
       const [label, address] = Array.from(block.querySelectorAll("input"), input => input.value.trim());
       if (!label && !address) continue;
@@ -67,7 +131,7 @@ function readArticle() {
       content.push({ type, label: label || address, address: url.href });
     }
   }
-  if (!content.length) throw new Error("请添加文字、图片或链接。");
+  if (!content.length) throw new Error("请添加文字、图片、链接或表格内容。");
   return { title, collection, content };
 }
 
@@ -160,6 +224,13 @@ async function withRepository(action) {
 document.querySelector("#add-text").addEventListener("click", () => addBlock("text").querySelector("textarea").focus());
 document.querySelector("#add-link").addEventListener("click", () => addBlock("link").querySelector("input").focus());
 document.querySelector("#add-image").addEventListener("click", () => picker.click());
+document.querySelector("#add-table").addEventListener("click", () => {
+  const block = addBlock("table");
+  const table = block.querySelector("table");
+  for (let row = 0; row < 3; row += 1) addTableRow(table, 3);
+  updateTableControls(block);
+  block.querySelector("textarea").focus();
+});
 importButton.addEventListener("click", () => wordPicker.click());
 wordPicker.addEventListener("change", async () => {
   const file = wordPicker.files[0];
@@ -174,17 +245,11 @@ wordPicker.addEventListener("change", async () => {
     const name = file.name.replace(/\.docx$/i, "");
     const word = await fromDocx(window.mammoth, await file.arrayBuffer(), parseBrowserHtml, name);
     if (!word.nodes.length) throw new Error("文档里没有可导入的正文。");
-    const html = renderWord(word.nodes, word.images, image => {
-      image.url ??= URL.createObjectURL(image.picture);
-      return image.url;
-    });
-    const blankBlock = blocks.children.length === 1 && blocks.firstElementChild.querySelector("textarea");
-    if (blankBlock && !blankBlock.value.trim()) blocks.firstElementChild.remove();
-    const block = addBlock("word");
-    block.querySelector(".article-word").innerHTML = html;
-    wordBlocks.set(block, word);
+    addWordBlock(word);
     if (!form.elements.title.value.trim()) form.elements.title.value = name.slice(0, 120);
-    status.textContent = word.warnings ? "Word 已导入。部分元素无法按原格式转换，请先预览。" : "Word 已导入，可以预览并保存。";
+    const tables = extractTables(word.nodes).length;
+    const result = tables ? `Word 已导入，识别到 ${tables} 张表格。` : "Word 已导入。";
+    status.textContent = result + (word.warnings ? "部分元素无法按原格式转换，请先预览。" : "可以预览并保存。");
   } catch (error) {
     status.textContent = `无法导入 Word：${error.message}`;
   } finally {
@@ -200,7 +265,9 @@ blocks.addEventListener("click", event => {
   const button = event.target.closest("button");
   if (!button) return;
   const block = button.closest("fieldset");
-  if (button.hasAttribute("data-remove")) {
+  if (button.dataset.tableAction) {
+    resizeTable(block, button.dataset.tableAction);
+  } else if (button.hasAttribute("data-remove")) {
     const image = imageBlocks.get(block);
     if (image) URL.revokeObjectURL(image.url);
     const word = wordBlocks.get(block);
@@ -215,11 +282,30 @@ blocks.addEventListener("click", event => {
   }
 });
 
+blocks.addEventListener("change", event => {
+  if (event.target.hasAttribute("data-table-header")) {
+    event.target.closest(".editor-block").querySelector("table").toggleAttribute("data-header", event.target.checked);
+  }
+});
+
 form.addEventListener("paste", event => {
-  const images = Array.from(event.clipboardData.files).filter(file => file.type.startsWith("image/"));
+  const clipboard = event.clipboardData;
+  if (!clipboard) return;
+  const after = event.target.closest(".editor-block");
+  const html = clipboard.getData("text/html");
+  if (!event.target.matches("input") && /<table(?:\s|>)/i.test(html)) {
+    const tables = extractTables(parseBrowserHtml(html));
+    if (tables.length) {
+      event.preventDefault();
+      addWordBlock({ type: "word", nodes: tables, images: new Map() }, after, "粘贴的表格");
+      status.textContent = `已粘贴 ${tables.length} 张表格。`;
+      return;
+    }
+  }
+  const images = Array.from(clipboard.files).filter(file => file.type.startsWith("image/"));
   if (!images.length) return;
   event.preventDefault();
-  addImages(images, event.target.closest(".editor-block"));
+  addImages(images, after);
 });
 
 form.addEventListener("dragover", event => {

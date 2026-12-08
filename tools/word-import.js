@@ -10,9 +10,10 @@
   ]);
   const tags = new Set([
     "p", "h2", "h3", "h4", "h5", "h6", "strong", "em", "u", "s", "sup", "sub",
-    "ul", "ol", "li", "table", "thead", "tbody", "tfoot", "tr", "th", "td", "blockquote", "br", "a", "img",
+    "ul", "ol", "li", "table", "caption", "thead", "tbody", "tfoot", "tr", "th", "td", "blockquote", "br", "a", "img",
   ]);
   const dropTags = new Set(["script", "style", "iframe", "object", "svg", "math", "template"]);
+  const formattingTags = new Map([["b", "strong"], ["i", "em"], ["strike", "s"]]);
 
   function escapeHtml(value) {
     return value.replace(/[&<>"]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[character]);
@@ -39,6 +40,31 @@
     }
 
     return parseChildren(template.content);
+  }
+
+  function extractTables(nodes) {
+    return nodes.flatMap(node => {
+      if (node.tag === "table") return [node];
+      if (dropTags.has(node.tag) || !node.children) return [];
+      return extractTables(node.children);
+    });
+  }
+
+  function createTable(values, hasHeader) {
+    function createRow(row, header) {
+      const children = row.map(value => ({
+        tag: header ? "th" : "td",
+        attrs: header ? { scope: "col" } : {},
+        children: value.split(/\r?\n/).flatMap((line, index) => index ? [{ tag: "br" }, { text: line }] : [{ text: line }]),
+      }));
+      return { tag: "tr", children };
+    }
+
+    const sections = [];
+    if (hasHeader) sections.push({ tag: "thead", children: [createRow(values[0], true)] });
+    const rows = hasHeader ? values.slice(1) : values;
+    if (rows.length) sections.push({ tag: "tbody", children: rows.map(row => createRow(row, false)) });
+    return { tag: "table", children: sections };
   }
 
   function normalizeHeadings(nodes, title) {
@@ -74,37 +100,41 @@
   }
 
   function renderWord(nodes, images, imageSource) {
-    function render(node) {
+    function render(node, inHeader = false) {
       if (typeof node.text === "string") return escapeHtml(node.text);
       if (dropTags.has(node.tag)) return "";
 
+      const tag = formattingTags.get(node.tag) ?? node.tag;
       const attrs = node.attrs ?? {};
-      if (node.tag === "img") {
+      if (tag === "img") {
         const image = images.get(attrs.src);
         if (!image) return "";
         return `<img src="${escapeHtml(imageSource(image))}" alt="${escapeHtml(attrs.alt ?? "")}" loading="lazy" decoding="async">`;
       }
-      if (node.tag === "br") return "<br>";
+      if (tag === "br") return "<br>";
 
-      const content = (node.children ?? []).map(render).join("");
-      if (!tags.has(node.tag)) return content;
-      if (node.tag === "a") {
+      const header = tag === "thead" || (inHeader && tag !== "table");
+      const content = (node.children ?? []).map(child => render(child, header)).join("");
+      if (!tags.has(tag)) return content;
+      if (tag === "a") {
         const address = webUrl(attrs.href);
         return address ? `<a href="${escapeHtml(address)}" target="_blank" rel="noopener noreferrer">${content}</a>` : content;
       }
-      if (node.tag === "table") return `<div class="article-table"><table>${content}</table></div>`;
+      if (tag === "table") return `<div class="article-table"><table>${content}</table></div>`;
 
       const attributes = [];
-      if (node.tag === "td" || node.tag === "th") {
-        for (const key of ["colspan", "rowspan"]) {
-          if (/^[1-9]\d?$/.test(attrs[key])) attributes.push(` ${key}="${attrs[key]}"`);
+      if (tag === "td" || tag === "th") {
+        if (/^[1-9]\d{0,2}$/.test(attrs.colspan)) attributes.push(` colspan="${attrs.colspan}"`);
+        if (/^(?:0|[1-9]\d{0,4})$/.test(attrs.rowspan)) attributes.push(` rowspan="${attrs.rowspan}"`);
+        if (tag === "th") {
+          if (attrs.scope === "col" || attrs.scope === "row") attributes.push(` scope="${attrs.scope}"`);
+          else if (inHeader && !(Number(attrs.colspan) > 1)) attributes.push(' scope="col"');
         }
-        if (node.tag === "th" && (attrs.scope === "col" || attrs.scope === "row")) attributes.push(` scope="${attrs.scope}"`);
       }
-      if (node.tag === "ol" && /^[1-9]\d{0,3}$/.test(attrs.start)) attributes.push(` start="${attrs.start}"`);
-      return `<${node.tag}${attributes.join("")}>${content}</${node.tag}>`;
+      if (tag === "ol" && /^[1-9]\d{0,3}$/.test(attrs.start)) attributes.push(` start="${attrs.start}"`);
+      return `<${tag}${attributes.join("")}>${content}</${tag}>`;
     }
-    return nodes.map(render).join("\n");
+    return nodes.map(node => render(node)).join("\n");
   }
 
   async function fromDocx(mammoth, arrayBuffer, parseHtml, title) {
@@ -129,5 +159,5 @@
     return { type: "word", nodes, images, warnings: result.messages.length + unsupportedImages };
   }
 
-  return { fromDocx, parseBrowserHtml, renderWord, escapeHtml, textOf, imageTypes };
+  return { fromDocx, parseBrowserHtml, extractTables, createTable, renderWord, escapeHtml, textOf, imageTypes };
 });

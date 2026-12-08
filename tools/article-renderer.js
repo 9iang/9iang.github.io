@@ -5,7 +5,7 @@
   "use strict";
 
   const { escapeHtml } = word;
-  const styleVersion = "20261206-word";
+  const styleVersion = "20261208-tables";
 
   function renderCard(article, imageSource) {
     const body = article.content.map(block => {
